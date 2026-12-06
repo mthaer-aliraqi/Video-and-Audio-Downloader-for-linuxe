@@ -151,6 +151,6 @@ The software is provided "as is", without warranty of any kind. The developer is
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is MIT licensed. See [LICENSE](LICENSE).
 
-Bundled and required components keep their own licenses: PySide6 and Qt (LGPL), Python (PSF), yt-dlp (Unlicense).
+Third-party components bundled in the AppImage keep their own licenses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
