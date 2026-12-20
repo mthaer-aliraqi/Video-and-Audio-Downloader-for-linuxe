@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AppImage Guide for PySide6 / دليل بناء AppImage</title>
+<style>
+  :root {
+    --bg: #1b1e24;
+    --panel: #242832;
+    --panel-2: #2c313c;
+    --text: #d8dee9;
+    --muted: #8a93a6;
+    --accent: #81a1c1;
+    --ok: #a3be8c;
+    --warn: #ebcb8b;
+    --border: #3b4252;
+    --code-bg: #161921;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+
+  .lang-switch { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .lang-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .lang-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+  }
+
+  #search {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  #search:focus { border-color: var(--accent); }
+
+  #count { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+  .layout {
+    display: flex;
+    align-items: flex-start;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .layout main {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+  }
+
+  section.card {
+    scroll-margin-top: 150px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  section.card.hidden { display: none; }
+
+  h2 { margin-top: 0; color: var(--accent); font-size: 1.25rem; }
+  h3 { color: var(--ok); font-size: 1.05rem; margin-bottom: 6px; }
+
+  code.inline {
+    background: var(--panel-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Fira Code", monospace;
+    font-size: 0.9rem;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .code {
+    direction: ltr;
+    text-align: left;
+    margin: 12px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-2);
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--code-bg);
+    overflow-x: auto;
+  }
+
+  pre code {
+    font-family: "Fira Code", "Consolas", monospace;
+    font-size: 0.9rem;
+    color: #e5e9f0;
+    white-space: pre;
+  }
+
+  .tok-c { color: #616e88; }
+  .tok-k { color: #81a1c1; }
+  .tok-s { color: var(--ok); }
+
+  .note {
+    border-inline-start: 4px solid var(--warn);
+    background: var(--panel-2);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 12px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: start;
+    vertical-align: top;
+  }
+  th { background: var(--panel-2); color: var(--accent); }
+
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 150px;
+    max-height: calc(100vh - 170px);
+    overflow-y: auto;
+    padding: 20px 14px;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .sidebar-title {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    padding: 0 10px;
+  }
+
+  .sidebar a {
+    display: block;
+    padding: 7px 10px;
+    margin-bottom: 2px;
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+    border-inline-start: 3px solid transparent;
+  }
+  .sidebar a:hover { background: var(--panel-2); }
+  .sidebar a.active {
+    background: var(--panel-2);
+    color: var(--accent);
+    border-inline-start-color: var(--accent);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 20px;
+  }
+
+  @media (max-width: 800px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+      order: -1;
+      position: static;
+      width: 100%;
+      max-height: 220px;
+      border-inline-start: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1 data-en="AppImage Guide for PySide6" data-ar="دليل بناء AppImage لتطبيقات PySide6">دليل بناء AppImage لتطبيقات PySide6</h1>
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="ar">العربية</button>
+    </div>
+  </div>
+  <input id="search" type="search" autocomplete="off"
+         data-placeholder-en="Search: pyinstaller, icon, bash, appimagetool ..."
+         data-placeholder-ar="ابحث: pyinstaller, icon, bash, appimagetool ..."
+         placeholder="ابحث: pyinstaller, icon, bash, appimagetool ...">
+  <div id="count"></div>
+</header>
+
+<div class="layout">
+<main>
+
+  <section class="card" data-title="نظرة عامة pipeline overview">
+    <h2 data-en="1) Overview" data-ar="1) نظرة عامة">1) نظرة عامة</h2>
+    <p data-en="The conversion has two stages:" data-ar="عملية التحويل تتكون من مرحلتين:">عملية التحويل تتكون من مرحلتين:</p>
+    <ol>
+      <li><strong data-en="PyInstaller:" data-ar="PyInstaller:">PyInstaller:</strong> <span data-en="packs Python, libraries and files into one folder" data-ar="يجمع Python والمكتبات والملفات في مجلد واحد">يجمع Python والمكتبات والملفات في مجلد واحد</span> <code class="inline">dist/APP_NAME/</code>.</li>
+      <li><strong>appimagetool:</strong> <span data-en="compresses the AppDir/ folder into one .AppImage file that runs on any Linux distro" data-ar="يضغط مجلد AppDir/ في ملف واحد .AppImage يعمل على أي توزيعة Linux">يضغط مجلد <code class="inline">AppDir/</code> في ملف واحد <code class="inline">.AppImage</code> يعمل على أي توزيعة Linux.</span></li>
+    </ol>
+    <div class="note">
+      <span data-en="PyInstaller does not create an AppImage by itself. A second stage prepares the folder with AppRun, a .desktop file and an icon." data-ar="PyInstaller لا ينشئ AppImage وحده. يحتاج إلى مرحلة ثانية تجهّز المجلد بملفات AppRun و.desktop وأيقونة.">PyInstaller لا ينشئ AppImage وحده. يحتاج إلى مرحلة ثانية تجهّز المجلد بملفات <code class="inline">AppRun</code> و<code class="inline">.desktop</code> وأيقونة.</span>
+    </div>
+  </section>
+
+  <section class="card" data-title="هيكل المشروع project structure">
+    <h2 data-en="2) Project structure" data-ar="2) هيكل المشروع المقترح">2) هيكل المشروع المقترح</h2>
+    <p data-en="Keep everything the app needs inside the project. Avoid absolute paths." data-ar="ضع كل شيء يحتاجه البرنامج داخل المشروع، ولا تعتمد على مسارات مطلقة:">ضع كل شيء يحتاجه البرنامج داخل المشروع، ولا تعتمد على مسارات مطلقة:</p>
+    <div class="code">
+      <div class="code-head"><span>text</span><button class="copy-btn">Copy</button></div>
+<pre><code>my_app/
+├── main.py              # entry point
+├── build.sh             # build script
+├── icons/
+│   └── app.png          # icons used inside the UI
+├── data/
+│   └── config.json      # data files
+├── scripts/
+│   ├── worker.sh        # bash script
+│   └── tool.py          # python script
+├── bin/
+│   └── helper           # executable from another language
+└── appimage/
+    ├── AppRun
+    ├── APP_NAME.desktop
+    └── APP_NAME.png     # AppImage icon</code></pre>
+    </div>
+  </section>
+
+  <section class="card" data-title="resource_path الموارد resources icons data">
+    <h2 data-en="3) Resources: icons and data" data-ar="3) الموارد: الأيقونات والبيانات">3) الموارد: الأيقونات والبيانات</h2>
+    <h3 data-en="The problem" data-ar="المشكلة">المشكلة</h3>
+    <p data-en="When running normally, files sit next to main.py. Inside the bundle they are placed somewhere else. One function solves this:" data-ar="عند التشغيل العادي يكون الملف بجانب main.py، لكن داخل الحزمة المجمّعة تُوضع الملفات في مكان آخر. الحل دالة واحدة تعرف المكان الصحيح:">عند التشغيل العادي يكون الملف بجانب <code class="inline">main.py</code>، لكن داخل الحزمة المجمّعة تُوضع الملفات في مكان آخر. الحل دالة واحدة تعرف المكان الصحيح:</p>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="tok-k">import</span> sys
+<span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+
+<span class="tok-k">def</span> resource_path(relative: str) -&gt; Path:
+    <span class="tok-c"># PyInstaller puts bundled files in sys._MEIPASS</span>
+    <span class="tok-c"># normal runs don't have it, so we use the file's folder</span>
+    base = Path(getattr(sys, <span class="tok-s">"_MEIPASS"</span>, Path(__file__).resolve().parent))
+    <span class="tok-k">return</span> base / relative</code></pre>
+    </div>
+    <h3 data-en="Using it with icons" data-ar="استخدامها مع الأيقونات">استخدامها مع الأيقونات</h3>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="tok-k">from</span> PySide6.QtGui <span class="tok-k">import</span> QIcon
+
+window.setWindowIcon(QIcon(str(resource_path(<span class="tok-s">"icons/app.png"</span>))))</code></pre>
+    </div>
+    <h3 data-en="Using it with data files" data-ar="استخدامها مع ملفات البيانات">استخدامها مع ملفات البيانات</h3>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code>config = resource_path(<span class="tok-s">"data/config.json"</span>)
+<span class="tok-k">with</span> open(config, encoding=<span class="tok-s">"utf-8"</span>) <span class="tok-k">as</span> f:
+    text = f.read()</code></pre>
+    </div>
+    <div class="note">
+      <span data-en="Files you want bundled are listed in the build script with --add-data (section 5)." data-ar="الملفات التي تريد تضمينها تُذكر في سكربت البناء بخيار --add-data.">الملفات التي تريد تضمينها تُذكر في سكربت البناء بخيار <code class="inline">--add-data</code>.</span>
+    </div>
+  </section>
+
+  <section class="card" data-title="scripts bash python another languages external programs">
+    <h2 data-en="4) Running scripts and external programs" data-ar="4) تشغيل سكربتات وبرامج خارجية">4) تشغيل سكربتات وبرامج خارجية</h2>
+    <p data-en="The rule: anything the app runs must be bundled inside the package, or installed on the user's machine." data-ar="القاعدة الأساسية: كل ما يُشغَّل من البرنامج يجب أن يكون مضمّناً داخل الحزمة، أو مثبتاً على جهاز المستخدم.">القاعدة الأساسية: كل ما يُشغَّل من البرنامج يجب أن يكون <strong>مضمّناً داخل الحزمة</strong>، أو <strong>مثبتاً على جهاز المستخدم</strong>.</p>
+
+    <h3 data-en="A) Bash script" data-ar="أ) سكربت bash">أ) سكربت bash</h3>
+    <p data-en="Bundle it as a data file, then run it with bash. It doesn't need execute permission because bash runs it:" data-ar="أضفه كملف بيانات، ثم شغّله عبر bash. لا يحتاج صلاحية تنفيذ لأن bash هو من يشغّله:">أضفه كملف بيانات، ثم شغّله عبر <code class="inline">bash</code>. لا يحتاج صلاحية تنفيذ لأن <code class="inline">bash</code> هو من يشغّله:</p>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="tok-k">import</span> subprocess
+
+script = resource_path(<span class="tok-s">"scripts/worker.sh"</span>)
+subprocess.run([<span class="tok-s">"bash"</span>, str(script), <span class="tok-s">"arg1"</span>], check=<span class="tok-k">True</span>)</code></pre>
+    </div>
+    <p data-en="With PySide6 QProcess:" data-ar="في PySide6 مع QProcess:">في PySide6 مع QProcess:</p>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code>self.process.start(<span class="tok-s">"bash"</span>, [str(resource_path(<span class="tok-s">"scripts/worker.sh"</span>)), <span class="tok-s">"arg1"</span>])</code></pre>
+    </div>
+
+    <h3 data-en="B) Python script" data-ar="ب) سكربت Python">ب) سكربت Python</h3>
+    <div class="note">
+      <strong data-en="Don't use sys.executable inside the bundle." data-ar="لا تستخدم sys.executable داخل الحزمة.">لا تستخدم <code class="inline">sys.executable</code> داخل الحزمة.</strong>
+      <span data-en="Inside the bundle it points to your app, not to a Python interpreter." data-ar="لأنه في الحزمة يشير إلى البرنامج نفسه، وليس إلى مفسر Python.">لأنه في الحزمة يشير إلى البرنامج نفسه، وليس إلى مفسر Python.</span>
+    </div>
+    <p data-en="The correct way is to import the script as a module. PyInstaller bundles it automatically:" data-ar="الحل الصحيح هو استيراد السكربت كوحدة (module)، فيجمعه PyInstaller تلقائياً:">الحل الصحيح هو استيراد السكربت كوحدة (module)، فيجمعه PyInstaller تلقائياً:</p>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="tok-c"># scripts/tool.py contains a run() function</span>
+<span class="tok-k">from</span> scripts.tool <span class="tok-k">import</span> run
+
+run(<span class="tok-s">"arg1"</span>)</code></pre>
+    </div>
+    <p data-en="If the script is loaded dynamically (e.g. with importlib), add it manually:" data-ar="إذا كان السكربت يُحمَّل بطريقة ديناميكية (مثل importlib)، فأضفه يدوياً:">إذا كان السكربت يُحمَّل بطريقة ديناميكية (مثل <code class="inline">importlib</code>)، فأضفه يدوياً:</p>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>--hidden-import scripts.tool</code></pre>
+    </div>
+
+    <h3 data-en="C) Executable from another language (C, C++, Go, Rust)" data-ar="ج) ملف تنفيذي من لغة أخرى (C, C++, Go, Rust)">ج) ملف تنفيذي من لغة أخرى (C, C++, Go, Rust)</h3>
+    <p data-en="Bundle the file as data, then make sure it is executable before running it:" data-ar="أضف الملف كبيانات، ثم تأكد من صلاحية التنفيذ قبل تشغيله:">أضف الملف كبيانات، ثم تأكد من صلاحية التنفيذ قبل تشغيله:</p>
+    <div class="code">
+      <div class="code-head"><span>python</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="tok-k">import</span> os, stat, subprocess
+
+helper = resource_path(<span class="tok-s">"bin/helper"</span>)
+os.chmod(helper, os.stat(helper).st_mode | stat.S_IXUSR)
+subprocess.run([str(helper), <span class="tok-s">"arg1"</span>], check=<span class="tok-k">True</span>)</code></pre>
+    </div>
+    <p data-en="Binaries linked statically work on most distros. Dynamically linked ones may fail on other machines. Check with:" data-ar="الملفات المترجمة بـ static linking تعمل على توزيعات مختلفة، أما المرتبطة بمكتبات ديناميكية فقد تفشل على جهاز آخر. تحقق بالأمر:">الملفات المترجمة بـ <code class="inline">static linking</code> تعمل على توزيعات مختلفة، أما المرتبطة بمكتبات ديناميكية فقد تفشل على جهاز آخر. تحقق بالأمر:</p>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>ldd bin/helper</code></pre>
+    </div>
+
+    <h3 data-en="D) Node.js, Java, or other interpreted languages" data-ar="د) Node.js أو Java أو لغة تحتاج مفسّراً">د) Node.js أو Java أو لغة تحتاج مفسّراً</h3>
+    <table>
+      <tr><th data-en="Language" data-ar="اللغة">اللغة</th><th data-en="Simplest option" data-ar="الخيار الأبسط">الخيار الأبسط</th><th data-en="Bundled option" data-ar="الخيار المضمّن">الخيار المضمّن</th></tr>
+      <tr><td>Node.js</td><td><span data-en="User installs it:" data-ar="يثبّته المستخدم:">يثبّته المستخدم:</span> <code class="inline">sudo pacman -S nodejs</code></td><td><span data-en="A static node binary added as data" data-ar="ملف node ثابت يُضاف كبيانات">ملف <code class="inline">node</code> ثابت يُضاف كبيانات</span></td></tr>
+      <tr><td>Java</td><td><span data-en="User installs it:" data-ar="يثبّته المستخدم:">يثبّته المستخدم:</span> <code class="inline">sudo pacman -S jre-openjdk</code></td><td><span data-en="A compressed JRE inside usr/bin/" data-ar="JRE مضغوط داخل usr/bin/">JRE مضغوط داخل <code class="inline">usr/bin/</code></span></td></tr>
+      <tr><td data-en="Lua, Ruby, others" data-ar="Lua, Ruby, غيرها">Lua, Ruby, غيرها</td><td data-en="Interpreter on the system" data-ar="المفسّر على النظام">المفسّر على النظام</td><td data-en="Hard, usually impractical" data-ar="صعب، غالباً غير عملي">صعب، غالباً غير عملي</td></tr>
+    </table>
+
+    <h3 data-en="E) Programs like ffmpeg and yt-dlp" data-ar="هـ) برامج مثل ffmpeg و yt-dlp">هـ) برامج مثل ffmpeg و yt-dlp</h3>
+    <p data-en="They can be placed in AppDir/usr/bin/, with that folder added to PATH in AppRun. Note that their license changes when you bundle them." data-ar="يمكن تضمينها في AppDir/usr/bin/، وإضافة المسار إلى PATH داخل AppRun. تذكّر أن ترخيصها يتغير عند التضمين.">يمكن تضمينها في <code class="inline">AppDir/usr/bin/</code>، وإضافة المسار إلى <code class="inline">PATH</code> داخل <code class="inline">AppRun</code>. تذكّر أن ترخيصها يتغير عند التضمين.</p>
+  </section>
+
+  <section class="card" data-title="build build.sh pyinstaller command">
+    <h2 data-en="5) Build script build.sh" data-ar="5) سكربت البناء build.sh">5) سكربت البناء build.sh</h2>
+    <p data-en="It creates an isolated environment and runs PyInstaller from inside it. This avoids the externally-managed-environment error on Arch and CachyOS." data-ar="يجهّز بيئة مستقلة، ثم يستدعي PyInstaller من داخلها، وهذا يتجنب مشكلة externally-managed-environment في Arch وCachyOS:">يجهّز بيئة مستقلة، ثم يستدعي PyInstaller من داخلها، وهذا يتجنب مشكلة <code class="inline">externally-managed-environment</code> في Arch وCachyOS:</p>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>#!/bin/bash
+<span class="tok-c"># stop on any error</span>
+set -e
+
+<span class="tok-c"># go to the script's folder, wherever it is run from</span>
+cd <span class="tok-s">"$(dirname "$0")"</span>
+
+VENV=<span class="tok-s">".build-venv"</span>
+
+<span class="tok-c"># create the environment if missing or broken</span>
+if [ ! -x <span class="tok-s">"$VENV/bin/python"</span> ]; then
+    rm -rf <span class="tok-s">"$VENV"</span>
+    python3 -m venv <span class="tok-s">"$VENV"</span>
+fi
+
+<span class="tok-c"># install tools inside the environment only</span>
+<span class="tok-s">"$VENV/bin/python"</span> -m pip install --upgrade pip pyinstaller PySide6
+
+<span class="tok-c"># build</span>
+<span class="tok-s">"$VENV/bin/python"</span> -m PyInstaller --noconfirm --clean \
+    --onedir \
+    --windowed \
+    --name APP_NAME \
+    --add-data <span class="tok-s">"scripts:scripts"</span> \
+    --add-data <span class="tok-s">"icons:icons"</span> \
+    --add-data <span class="tok-s">"data:data"</span> \
+    --add-data <span class="tok-s">"bin:bin"</span> \
+    main.py
+
+echo <span class="tok-s">"Build finished: dist/APP_NAME/"</span></code></pre>
+    </div>
+
+    <h3 data-en="Options explained" data-ar="شرح الخيارات">شرح الخيارات</h3>
+    <table>
+      <tr><th data-en="Option" data-ar="الخيار">الخيار</th><th data-en="Meaning" data-ar="المعنى">المعنى</th></tr>
+      <tr><td><code class="inline">--onedir</code></td><td data-en="One folder containing the app and its libraries. Best for AppImage." data-ar="مجلد واحد يحوي التطبيق والمكتبات، وهو المناسب لـ AppImage">مجلد واحد يحوي التطبيق والمكتبات، وهو المناسب لـ AppImage</td></tr>
+      <tr><td><code class="inline">--onefile</code></td><td data-en="One file. Slower to start, and doesn't fit the AppDir layout the same way." data-ar="ملف واحد، أبطأ عند التشغيل، ولا يناسب AppDir بالطريقة نفسها">ملف واحد، أبطأ عند التشغيل، ولا يناسب AppDir بالطريقة نفسها</td></tr>
+      <tr><td><code class="inline">--windowed</code></td><td data-en="Doesn't open a terminal window (useful for GUI apps)." data-ar="لا يفتح نافذة طرفية (مفيد لتطبيقات GUI)">لا يفتح نافذة طرفية (مفيد لتطبيقات GUI)</td></tr>
+      <tr><td><code class="inline">--name</code></td><td data-en="Name of the executable and the output folder." data-ar="اسم الملف التنفيذي والمجلد الناتج">اسم الملف التنفيذي والمجلد الناتج</td></tr>
+      <tr><td><code class="inline">--add-data "SRC:DEST"</code></td><td data-en="Bundles a file or folder. Separator is : on Linux, ; on Windows." data-ar="يضمّن ملفاً أو مجلداً. على Linux الفاصل :، وعلى Windows ;">يضمّن ملفاً أو مجلداً. على Linux الفاصل <code class="inline">:</code>، وعلى Windows <code class="inline">;</code></td></tr>
+      <tr><td><code class="inline">--hidden-import MODULE</code></td><td data-en="Forces PyInstaller to include a module it didn't detect." data-ar="يُجبر PyInstaller على تضمين وحدة لم يكتشفها تلقائياً">يُجبر PyInstaller على تضمين وحدة لم يكتشفها تلقائياً</td></tr>
+      <tr><td><code class="inline">--collect-all PACKAGE</code></td><td data-en="Bundles a whole package with its data and binaries. Useful for packages like yt-dlp." data-ar="يضمّن حزمة كاملة مع بياناتها وملفاتها الثنائية، مفيد لحزم مثل yt-dlp">يضمّن حزمة كاملة مع بياناتها وملفاتها الثنائية، مفيد لحزم مثل yt-dlp</td></tr>
+      <tr><td><code class="inline">--icon FILE</code></td><td data-en="Executable icon on Windows and macOS. Has little effect on Linux." data-ar="أيقونة الملف التنفيذي على Windows وmacOS، وعلى Linux لا تؤثر عملياً">أيقونة الملف التنفيذي على Windows وmacOS، وعلى Linux لا تؤثر عملياً</td></tr>
+      <tr><td><code class="inline">--clean</code></td><td data-en="Deletes the old cache before building." data-ar="يحذف الكاش القديم قبل البناء">يحذف الكاش القديم قبل البناء</td></tr>
+    </table>
+    <div class="note">
+      <strong data-en="Separator rule:" data-ar="قاعدة الفاصل:">قاعدة الفاصل:</strong>
+      <span data-en="On Linux use" data-ar="على Linux">على Linux</span> <code class="inline">"scripts:scripts"</code>،
+      <span data-en="on Windows use" data-ar="وعلى Windows">وعلى Windows</span> <code class="inline">"scripts;scripts"</code>.
+      <span data-en="A wrong separator is a common reason files go missing." data-ar="الخطأ في الفاصل سبب شائع لعدم وجود الملفات.">الخطأ في الفاصل سبب شائع لعدم وجود الملفات.</span>
+    </div>
+    <h3 data-en="If the build fails because a module is missing" data-ar="إذا فشل البناء بسبب وحدة مفقودة">إذا فشل البناء بسبب وحدة مفقودة</h3>
+    <div class="code">
+      <div class="code-head"><span>text</span><button class="copy-btn">Copy</button></div>
+<pre><code>ModuleNotFoundError: No module named 'X'</code></pre>
+    </div>
+    <p><span data-en="Add the package with" data-ar="أضف الحزمة بخيار">أضف الحزمة بخيار</span> <code class="inline">--collect-all X</code> <span data-en="or" data-ar="أو">أو</span> <code class="inline">--hidden-import X</code> <span data-en="then rebuild." data-ar="ثم أعد البناء.">ثم أعد البناء.</span></p>
+  </section>
+
+  <section class="card" data-title="appdir folder structure copy">
+    <h2 data-en="6) Preparing the AppDir folder" data-ar="6) تجهيز مجلد AppDir">6) تجهيز مجلد AppDir</h2>
+    <p><code class="inline">AppDir</code> <span data-en="is the folder appimagetool reads. Its structure must be:" data-ar="هو المجلد الذي تقرأه appimagetool. يجب أن يكون هيكله كالتالي:">هو المجلد الذي تقرأه <code class="inline">appimagetool</code>. يجب أن يكون هيكله كالتالي:</span></p>
+    <div class="code">
+      <div class="code-head"><span>text</span><button class="copy-btn">Copy</button></div>
+<pre><code>AppDir/
+├── AppRun                  # entry point
+├── APP_NAME.desktop        # menu data
+├── APP_NAME.png            # icon (at the root)
+└── usr/
+    └── bin/
+        ├── APP_NAME        # the executable
+        └── _internal/      # libraries and data</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>rm -rf AppDir
+mkdir -p AppDir/usr/bin
+cp -r dist/APP_NAME/* AppDir/usr/bin/
+cp appimage/AppRun AppDir/
+cp appimage/APP_NAME.desktop AppDir/
+cp appimage/APP_NAME.png AppDir/</code></pre>
+    </div>
+    <div class="note">
+      <code class="inline">cp -r dist/APP_NAME/*</code> <span data-en="copies the contents of the folder, so no APP_NAME folder remains inside usr/bin/." data-ar="ينسخ محتويات المجلد، فلا يبقى مجلد APP_NAME داخل usr/bin/.">ينسخ <strong>محتويات</strong> المجلد، فلا يبقى مجلد <code class="inline">APP_NAME</code> داخل <code class="inline">usr/bin/</code>.</span>
+    </div>
+  </section>
+
+  <section class="card" data-title="AppRun entry point environment APPDIR">
+    <h2 data-en="7) The AppRun file" data-ar="7) ملف AppRun">7) ملف AppRun</h2>
+    <p data-en="This script runs when the AppImage is opened. It finds the files and adds the needed paths." data-ar="هذا السكربت يُشغَّل عند فتح الـ AppImage، ومهمته تحديد مكان الملفات وإضافة المسارات اللازمة.">هذا السكربت يُشغَّل عند فتح الـ AppImage، ومهمته تحديد مكان الملفات وإضافة المسارات اللازمة.</p>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>#!/bin/bash
+<span class="tok-c"># AppImage sets APPDIR to the real AppDir path</span>
+HERE=<span class="tok-s">"${APPDIR:-$(dirname "$(readlink -f "$0")")}"</span>
+
+<span class="tok-c"># add the app's folder to the front of PATH</span>
+export PATH=<span class="tok-s">"$HERE/usr/bin:$PATH"</span>
+
+<span class="tok-c"># exec replaces this script with the app, so signals reach it directly</span>
+exec <span class="tok-s">"$HERE/usr/bin/APP_NAME"</span> <span class="tok-s">"$@"</span></code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>chmod +x AppDir/AppRun</code></pre>
+    </div>
+    <div class="note">
+      <code class="inline">exec</code> <span data-en="matters for the cancel button, because it makes the app the main process so the TERM signal reaches it directly." data-ar="مهم عند استخدام زر الإلغاء، لأنه يجعل البرنامج هو العملية الرئيسية فتصله إشارة TERM مباشرة.">مهم عند استخدام زر الإلغاء، لأنه يجعل البرنامج هو العملية الرئيسية فتصله إشارة <code class="inline">TERM</code> مباشرة.</span>
+    </div>
+  </section>
+
+  <section class="card" data-title="desktop file menu entry">
+    <h2 data-en="8) Desktop file" data-ar="8) ملف desktop">8) ملف desktop</h2>
+    <div class="code">
+      <div class="code-head"><span>ini</span><button class="copy-btn">Copy</button></div>
+<pre><code>[Desktop Entry]
+Type=Application
+Name=APP_DISPLAY_NAME
+Comment=Short description
+Icon=APP_NAME
+Exec=AppRun
+Terminal=false
+Categories=AudioVideo;</code></pre>
+    </div>
+    <ul>
+      <li><code class="inline">Icon</code> <span data-en="is the icon name without extension, matching the PNG file." data-ar="اسم الأيقونة بدون امتداد، ويطابق اسم ملف PNG.">اسم الأيقونة بدون امتداد، ويطابق اسم ملف PNG.</span></li>
+      <li><code class="inline">Exec=AppRun</code> <span data-en="because the file runs from inside the AppImage." data-ar="لأن الملف يُشغَّل من داخل الـ AppImage.">لأن الملف يُشغَّل من داخل الـ AppImage.</span></li>
+      <li><code class="inline">Categories</code> <span data-en="should be one main category, because two can make the app appear twice." data-ar="فئة واحدة مفضّلة، لأن فئتين قد تُظهران التطبيق مرتين.">فئة واحدة مفضّلة، لأن فئتين قد تُظهران التطبيق مرتين.</span></li>
+    </ul>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>desktop-file-validate AppDir/APP_NAME.desktop</code></pre>
+    </div>
+  </section>
+
+  <section class="card" data-title="icon png appimage">
+    <h2 data-en="9) Icon" data-ar="9) الأيقونة">9) الأيقونة</h2>
+    <ul>
+      <li><span data-en="A square PNG, preferably 256x256." data-ar="ملف PNG مربع، يفضّل 256x256.">ملف PNG مربع، يفضّل <code class="inline">256x256</code>.</span></li>
+      <li><span data-en="Placed at the root of AppDir/ with a name matching Icon=." data-ar="يوضع في جذر AppDir/ باسم يطابق قيمة Icon=.">يوضع في جذر <code class="inline">AppDir/</code> باسم يطابق قيمة <code class="inline">Icon=</code>.</span></li>
+      <li><span data-en="A .DirIcon is created automatically by appimagetool." data-ar="يُنشأ .DirIcon تلقائياً من appimagetool.">يُنشأ <code class="inline">.DirIcon</code> تلقائياً من appimagetool.</span></li>
+    </ul>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>sudo pacman -S imagemagick
+magick -size 256x256 xc:navy AppDir/APP_NAME.png</code></pre>
+    </div>
+    <p><span data-en="If magick is not found, use convert instead." data-ar="إذا كان magick غير موجود، فاستخدم convert.">إذا كان <code class="inline">magick</code> غير موجود، فاستخدم <code class="inline">convert</code>.</span></p>
+  </section>
+
+  <section class="card" data-title="appimagetool build appimage">
+    <h2 data-en="10) Building the AppImage" data-ar="10) إنشاء ملف AppImage">10) إنشاء ملف AppImage</h2>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>sudo pacman -S fuse2
+paru -S appimagetool-bin
+
+ARCH=x86_64 appimagetool AppDir APP_NAME-x86_64.AppImage
+chmod +x APP_NAME-x86_64.AppImage
+./APP_NAME-x86_64.AppImage</code></pre>
+    </div>
+    <h3 data-en="Common warnings" data-ar="تحذيرات شائعة">تحذيرات شائعة</h3>
+    <table>
+      <tr><th data-en="Warning" data-ar="التحذير">التحذير</th><th data-en="Fix" data-ar="الحل">الحل</th></tr>
+      <tr><td>more than one main category</td><td data-en="Make Categories a single category" data-ar="اجعل Categories فئة واحدة">اجعل <code class="inline">Categories</code> فئة واحدة</td></tr>
+      <tr><td>AppStream upstream metadata is missing</td><td data-en="Optional, only for software stores. Can be ignored." data-ar="تحذير اختياري لمتاجر البرامج، يمكن تجاهله">تحذير اختياري لمتاجر البرامج، يمكن تجاهله</td></tr>
+      <tr><td>fuse error</td><td data-en="Install fuse2, or run the file with --appimage-extract-and-run" data-ar="ثبّت fuse2، أو شغّل الملف بـ --appimage-extract-and-run">ثبّت <code class="inline">fuse2</code>، أو شغّل الملف بـ <code class="inline">--appimage-extract-and-run</code></td></tr>
+    </table>
+  </section>
+
+  <section class="card" data-title="debug test troubleshooting errors">
+    <h2 data-en="11) Testing and troubleshooting" data-ar="11) الاختبار والتشخيص">11) الاختبار والتشخيص</h2>
+    <h3 data-en="Always run from the terminal first" data-ar="شغّل من الطرفية دائماً أولاً">شغّل من الطرفية دائماً أولاً</h3>
+    <p data-en="All errors appear in the terminal, while they disappear when the file is opened from the menu:" data-ar="كل الأخطاء تظهر في الطرفية، بينما تختفي عند تشغيل الملف من القائمة:">كل الأخطاء تظهر في الطرفية، بينما تختفي عند تشغيل الملف من القائمة:</p>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>./APP_NAME-x86_64.AppImage</code></pre>
+    </div>
+    <h3 data-en="Inspect the AppImage without running it" data-ar="افحص محتوى AppImage دون تشغيله">افحص محتوى AppImage دون تشغيله</h3>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>./APP_NAME-x86_64.AppImage --appimage-extract
+ls squashfs-root/usr/bin/
+ls squashfs-root/usr/bin/_internal | head</code></pre>
+    </div>
+    <h3 data-en="Check for missing libraries" data-ar="تحقق من المكتبات المطلوبة">تحقق من المكتبات المطلوبة</h3>
+    <div class="code">
+      <div class="code-head"><span>bash</span><button class="copy-btn">Copy</button></div>
+<pre><code>ldd squashfs-root/usr/bin/APP_NAME | grep "not found"</code></pre>
+    </div>
+    <h3 data-en="Common errors" data-ar="أخطاء شائعة">أخطاء شائعة</h3>
+    <table>
+      <tr><th data-en="Error" data-ar="الخطأ">الخطأ</th><th data-en="Cause and fix" data-ar="السبب والحل">السبب والحل</th></tr>
+      <tr><td>FileNotFoundError</td><td data-en="Forgot --add-data, wrong separator, or not using resource_path" data-ar="نسيت --add-data أو الفاصل خاطئ، أو لا تستخدم resource_path">نسيت <code class="inline">--add-data</code> أو الفاصل خاطئ، أو لا تستخدم <code class="inline">resource_path</code></td></tr>
+      <tr><td>Permission denied</td><td data-en="File lacks execute permission, use chmod +x" data-ar="الملف بلا صلاحية تنفيذ، استخدم chmod +x">الملف بلا صلاحية تنفيذ، استخدم <code class="inline">chmod +x</code></td></tr>
+      <tr><td>symbol lookup error</td><td data-en="Library conflict, usually a system library vs a bundled one" data-ar="تعارض مكتبات، وغالباً مكتبة نظام مع مكتبة مضمّنة">تعارض مكتبات، وغالباً مكتبة نظام مع مكتبة مضمّنة</td></tr>
+      <tr><td data-en="Works from the folder but not the AppImage" data-ar="يعمل من المجلد ولا يعمل في AppImage">يعمل من المجلد ولا يعمل في AppImage</td><td data-en="A tool isn't bundled, or it depends on an absolute path on your machine" data-ar="أداة غير مضمّنة، أو تعتمد على مسار مطلق في جهازك">أداة غير مضمّنة، أو تعتمد على مسار مطلق في جهازك</td></tr>
+      <tr><td data-en="Works in terminal but not from the menu" data-ar="يعمل من الطرفية ولا يعمل من القائمة">يعمل من الطرفية ولا يعمل من القائمة</td><td data-en="Wrong Exec path, or AppRun isn't executable" data-ar="مسار Exec خاطئ، أو AppRun غير قابل للتنفيذ">مسار <code class="inline">Exec</code> خاطئ، أو <code class="inline">AppRun</code> غير قابل للتنفيذ</td></tr>
+      <tr><td data-en="Icon doesn't show" data-ar="الأيقونة لا تظهر">الأيقونة لا تظهر</td><td data-en="Icon= doesn't match the PNG file name" data-ar="اسم Icon لا يطابق اسم ملف PNG">اسم <code class="inline">Icon</code> لا يطابق اسم ملف PNG</td></tr>
+    </table>
+    <div class="note">
+      <span data-en="Always test the final file, not the folder, because the AppImage runs from a different path." data-ar="اختبر دائماً الملف النهائي، وليس المجلد، لأن AppImage يعمل بمسار مختلف.">اختبر دائماً الملف النهائي، وليس المجلد، لأن AppImage يعمل بمسار مختلف.</span>
+    </div>
+  </section>
+
+  <section class="card" data-title="checklist ready distribute release">
+    <h2 data-en="12) Pre-release checklist" data-ar="12) قائمة مراجعة قبل النشر">12) قائمة مراجعة قبل النشر</h2>
+    <ul>
+      <li data-en="main.py runs from source without errors." data-ar="تشغيل main.py من المصدر يعمل بدون أخطاء.">تشغيل <code class="inline">main.py</code> من المصدر يعمل بدون أخطاء.</li>
+      <li data-en="All scripts and icons are added with --add-data, with the correct separator." data-ar="كل السكربتات والأيقونات تُضاف بـ --add-data، والفاصل صحيح.">كل السكربتات والأيقونات تُضاف بـ <code class="inline">--add-data</code>، والفاصل صحيح.</li>
+      <li data-en="The code uses resource_path for every file path." data-ar="الكود يستخدم resource_path لكل مسار ملف.">الكود يستخدم <code class="inline">resource_path</code> لكل مسار ملف.</li>
+      <li data-en="dist/APP_NAME/APP_NAME runs correctly." data-ar="تشغيل dist/APP_NAME/APP_NAME يعمل.">تشغيل <code class="inline">dist/APP_NAME/APP_NAME</code> يعمل.</li>
+      <li data-en="The AppImage runs from the terminal without errors." data-ar="الـ AppImage يُشغَّل من الطرفية بدون أخطاء.">الـ AppImage يُشغَّل من الطرفية بدون أخطاء.</li>
+      <li data-en="External tools (like ffmpeg) are documented in the README if not bundled." data-ar="الأدوات الخارجية (مثل ffmpeg) موثقة في README إن لم تكن مضمّنة.">الأدوات الخارجية (مثل ffmpeg) موثقة في README إن لم تكن مضمّنة.</li>
+      <li data-en="License files are included inside the AppImage." data-ar="ملفات التراخيص موجودة داخل AppImage.">ملفات التراخيص موجودة داخل AppImage.</li>
+      <li data-en="The AppImage is uploaded to Releases, not to the repo." data-ar="ملف AppImage يُرفع في صفحة Releases، وليس داخل المستودع.">ملف AppImage يُرفع في صفحة Releases، وليس داخل المستودع.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-title="licenses license lgpl gpl bundled">
+    <h2 data-en="13) Licenses when distributing" data-ar="13) التراخيص عند التوزيع">13) التراخيص عند التوزيع</h2>
+    <p data-en="Each bundled library has its own license and needs its license text shipped with the distribution:" data-ar="كل مكتبة مضمّنة تحمل ترخيصها الخاص، وتحتاج نسخة من نص الترخيص مع التوزيع:">كل مكتبة مضمّنة تحمل ترخيصها الخاص، وتحتاج نسخة من نص الترخيص مع التوزيع:</p>
+    <table>
+      <tr><th data-en="Component" data-ar="المكوّن">المكوّن</th><th data-en="Common license" data-ar="الترخيص الشائع">الترخيص الشائع</th></tr>
+      <tr><td>PySide6 / Qt</td><td>LGPL-3.0</td></tr>
+      <tr><td>Python</td><td>PSF-2.0</td></tr>
+      <tr><td>PyInstaller bootloader</td><td data-en="GPL-2.0 with bundling exception" data-ar="GPL-2.0 مع استثناء التجميع">GPL-2.0 مع استثناء التجميع</td></tr>
+      <tr><td data-en="GTK and GLib libraries" data-ar="مكتبات GTK وGLib">مكتبات GTK وGLib</td><td>LGPL-2.1 <span data-en="or later" data-ar="أو أحدث">أو أحدث</span></td></tr>
+    </table>
+    <div class="note">
+      <span data-en="This is general information, not legal advice. Check each package's license before commercial distribution." data-ar="هذه معلومات عامة وليست استشارة قانونية. تحقق من ترخيص كل حزمة فعلياً قبل التوزيع التجاري.">هذه معلومات عامة وليست استشارة قانونية. تحقق من ترخيص كل حزمة فعلياً قبل التوزيع التجاري.</span>
+    </div>
+  </section>
+
+</main>
+
+<aside class="sidebar">
+  <div class="sidebar-title" data-en="Topics" data-ar="فهرس المواضيع">فهرس المواضيع</div>
+  <nav></nav>
+</aside>
+</div>
+
+<footer data-en="A short guide you can copy and adapt for any PySide6 project." data-ar="دليل مختصر، يمكن نسخه وتعديله لأي مشروع PySide6.">
+  دليل مختصر، يمكن نسخه وتعديله لأي مشروع PySide6.
+</footer>
+
+<script>
+  const search = document.getElementById("search");
+  const count = document.getElementById("count");
+  const cards = Array.from(document.querySelectorAll("section.card"));
+  const nav = document.querySelector(".sidebar nav");
+  const langButtons = document.querySelectorAll(".lang-btn");
+  const copyLabels = { en: "Copy", ar: "نسخ" };
+  const copiedLabels = { en: "Copied", ar: "تم" };
+  let currentLang = "ar";
+
+  // ----- Sidebar: one link per section -----
+  const links = cards.map((card, i) => {
+    const id = "sec-" + i;
+    card.id = id;
+    const a = document.createElement("a");
+    a.href = "#" + id;
+    nav.appendChild(a);
+    return { a, card, id };
+  });
+
+  // sidebar text follows the section heading's current language
+  function updateSidebarText() {
+    links.forEach(({ a, card }) => {
+      const h = card.querySelector("h2");
+      if (h) a.textContent = h.textContent;
+    });
+  }
+
+  // ----- Search -----
+  function applyFilter() {
+    const q = search.value.trim().toLowerCase();
+    let visible = 0;
+
+    cards.forEach(card => {
+      const haystack = (card.dataset.title + " " + card.textContent).toLowerCase();
+      const match = q === "" || haystack.includes(q);
+      card.classList.toggle("hidden", !match);
+      if (match) visible++;
+    });
+
+    links.forEach(({ a, card }) => {
+      a.style.display = card.classList.contains("hidden") ? "none" : "block";
+    });
+
+    count.textContent = currentLang === "en"
+      ? `${visible} / ${cards.length} sections`
+      : `${visible} / ${cards.length} أقسام`;
+  }
+
+  search.addEventListener("input", applyFilter);
+
+  // ----- Active section highlight -----
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      links.forEach(({ a, id }) => {
+        a.classList.toggle("active", id === entry.target.id);
+      });
+    });
+  }, { rootMargin: "-150px 0px -60% 0px" });
+
+  cards.forEach(card => observer.observe(card));
+
+  // ----- Language switching -----
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+    // swap text of every element with data-en / data-ar
+    document.querySelectorAll("[data-en][data-ar]").forEach(el => {
+      el.textContent = lang === "en" ? el.dataset.en : el.dataset.ar;
+    });
+
+    // placeholder of search box
+    search.placeholder = lang === "en" ? search.dataset.placeholderEn : search.dataset.placeholderAr;
+
+    // sidebar links
+    updateSidebarText();
+
+    // copy buttons
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      if (!btn.classList.contains("copied")) btn.textContent = copyLabels[lang];
+    });
+
+    // active state on buttons
+    langButtons.forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+
+    // document title
+    document.title = lang === "en"
+      ? "AppImage Guide for PySide6"
+      : "دليل بناء AppImage لتطبيقات PySide6";
+
+    applyFilter();
+    localStorage.setItem("guideLang", lang);
+  }
+
+  langButtons.forEach(btn => {
+    btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+  });
+
+  // ----- Copy buttons -----
+  document.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const code = btn.closest(".code").querySelector("code").innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (e) {
+        const area = document.createElement("textarea");
+        area.value = code;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      btn.classList.add("copied");
+      btn.textContent = copiedLabels[currentLang];
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.textContent = copyLabels[currentLang];
+      }, 1200);
+    });
+  });
+
+  // ----- Restore saved language (default: Arabic) -----
+  setLanguage(localStorage.getItem("guideLang") || "ar");
+</script>
+
+</body>
+</html>
