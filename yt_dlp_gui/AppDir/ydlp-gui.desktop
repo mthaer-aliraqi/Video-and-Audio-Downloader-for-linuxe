@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=YT Downloader
+Comment=GUI for yt-dlp
+Icon=ydlp-gui
+Exec=AppRun
+Terminal=false
+Categories=AudioVideo;
