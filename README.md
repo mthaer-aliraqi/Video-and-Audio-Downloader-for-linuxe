@@ -4,9 +4,10 @@ A simple desktop GUI for [yt-dlp](https://github.com/yt-dlp/yt-dlp), built with 
 
 ## TL;DR
 
+- Download the release AppImage file , then set it excutable.
 - Paste a video link, choose a folder, pick Video or Audio, choose a quality, and click **start download**.
 - Requires `ffmpeg` and `deno` installed on your system.
-- Linux only, tested on CachyOS (Arch-based).
+- Supports Linux only, tested on CachyOS (Arch-based).
 
 ---
 
@@ -48,7 +49,6 @@ it will help build app_image
 |---|---|---|
 | appimagetool | Creates the `.AppImage` file | `paru -S appimagetool-bin` |
 | fuse2 | Runs AppImage files | `sudo pacman -S fuse2` |
-| ImageMagick (optional) | Creates a placeholder icon | `sudo pacman -S imagemagick` |
 
 Install the runtime tools in one command:
 
@@ -58,60 +58,12 @@ sudo pacman -S ffmpeg deno python
 
 ---
 
-## Usage
-
-### Run from source
-
-```bash
-git clone https://github.com/USERNAME/yt-dlp-gui.git
-cd yt-dlp-gui
-python3 main.py
-```
-
-### Build the executable
-
-```bash
-bash build.sh
-./dist/ydlp-gui/ydlp-gui
-```
-
-Share the whole `dist/ydlp-gui/` folder, not just the executable, because it needs the `_internal/` folder.
-
-### Build the AppImage
-
-```bash
-bash build.sh
-mkdir -p AppDir/usr/bin
-cp -r dist/ydlp-gui/* AppDir/usr/bin/
-cp appimage/AppRun appimage/ydlp-gui.desktop appimage/ydlp-gui.png AppDir/
-ARCH=x86_64 appimagetool AppDir ydlp-gui-x86_64.AppImage
-```
-
----
-
-## Project Structure
-
-```text
-yt-dlp-gui/
-├── README.md
-├── LICENSE
-├── main.py              # GUI application
-├── build.sh             # Build script (PyInstaller)
-├── scripts/
-│   └── runner.sh        # Runs yt-dlp, ffmpeg, and deno checks
-└── appimage/
-    ├── AppRun           # AppImage entry point
-    ├── ydlp-gui.desktop # Desktop menu entry
-    └── ydlp-gui.png     # Application icon
-```
-
----
-
 ## ملخص عربي
 
 ### الخلاصة
 
 - التطبيق واجهة رسومية لتحميل الفيديو أو الصوت من الروابط باستخدام `yt-dlp`.
+- ثبت البرنامج بصيغة *AppImage* , ثم اجعله قابل للتشغيل.
 - ألصق الرابط، اختر المجلد والنوع والجودة، ثم اضغط **بدء التنزيل**.
 - يحتاج إلى `ffmpeg` و`deno` مثبتين على النظام.
 - يعمل على Linux، وجُرّب على CachyOS.
@@ -130,18 +82,6 @@ yt-dlp-gui/
 sudo pacman -S ffmpeg deno python
 ```
 
-### التشغيل
-
-```bash
-python3 main.py
-```
-
-### البناء
-
-```bash
-bash build.sh
-```
-
 ---
 
 ## Disclaimer
@@ -156,4 +96,4 @@ The software is provided "as is", without warranty of any kind. The developer is
 
 This project is MIT licensed. See [LICENSE](LICENSE).
 
-Third-party components bundled in the AppImage keep their own licenses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Third-party components bundled in the AppImage keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
