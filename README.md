@@ -91,6 +91,13 @@ This app is an independent GUI for yt-dlp and is not affiliated with YouTube, yt
 The software is provided "as is", without warranty of any kind. The developer is not responsible for any damage to software, hardware, or data, nor for any legal consequences arising from your use of this tool.
 
 ---
+## اخلاء تامسؤولية
+
+هذا التطبيق واجهة رسومية مستقلة لأداة yt-dlp، وليس له أي ارتباط بـ YouTube أو yt-dlp أو أي منصة أخرى. أنت وحدك المسؤول عن طريقة استخدامك لهذه الأداة، وعن الالتزام بجميع القوانين المعمول بها وشروط الخدمة الخاصة بالمنصات. ولا يؤيد المطوّر أي استخدام غير قانوني أو غير أخلاقي أو محرّم شرعاً (حرام)، بما في ذلك انتهاك حقوق النشر أو تحميل محتوى دون إذن.
+
+البرنامج مُقدَّم "كما هو" دون أي ضمان من أي نوع. ولا يتحمل المطوّر أي مسؤولية عن أي ضرر يلحق بالبرنامج أو الأجهزة أو البيانات، ولا عن أي عواقب قانونية تنتج عن استخدامك لهذه الأداة.
+
+---
 
 ## License
 
