@@ -42,7 +42,7 @@ A simple desktop GUI for [yt-dlp](https://github.com/yt-dlp/yt-dlp), built with 
 
 ### To build the AppImage
 
-you can browse guide/index.html
+you can browse [Guide_HTML](guide/index.html)
 it will help build app_image
 
 | Requirement | Purpose | Install |
