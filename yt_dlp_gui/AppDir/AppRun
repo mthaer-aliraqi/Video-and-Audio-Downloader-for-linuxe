@@ -1,6 +1,0 @@
-#!/bin/bash
-# مسار مجلد AppDir الحقيقي، مهما كان مكان تشغيل AppImage
-HERE="$(dirname "$(readlink -f "$0")")"
-
-# تشغيل البرنامج الرئيسي مع تمرير أي وسيطات
-exec "$HERE/usr/bin/ydlp-gui" "$@"
